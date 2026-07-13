@@ -7,6 +7,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import modelo.dao.UsuarioDAO;
 import modelo.entidad.Usuario;
 
@@ -54,6 +55,9 @@ public class loginController extends HttpServlet {
 	            .getUsuarioPorCorreo(req.getParameter("correo"));
 
 	    if (usuario != null && usuario.getClave().equals(req.getParameter("clave"))) {
+
+	        HttpSession session = req.getSession(true);
+	        session.setAttribute("usuario", usuario);
 
 	        if (usuario.isAdmin()) {
 	            req.getRequestDispatcher("/GPC?accion=listar")

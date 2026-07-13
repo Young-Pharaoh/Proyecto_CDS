@@ -24,12 +24,18 @@ public class GestorProductoDAO {
 			INSTANCE = new GestorProductoDAO();
 		return INSTANCE;
 	}
+
+	/** Drop cached entities so subsequent reads hit the database. */
+	public void clearCache() {
+		this.em.clear();
+	}
 	
 	public boolean createProduct(Producto p) {
 		this.em.getTransaction().begin();
 		try {
 			this.em.persist(p);
 			this.em.getTransaction().commit();
+			ProductoDAO.getProductoDAO().clearCache();
 			return true;
 		} catch (Exception e) {
 			if(this.em.getTransaction().isActive())
@@ -42,6 +48,7 @@ public class GestorProductoDAO {
 
 	
 	public Producto reedProduct(int id) {
+		this.em.clear();
 		return this.em.find(Producto.class, id);
 	}
 	
@@ -51,6 +58,7 @@ public class GestorProductoDAO {
 		try {
 			this.em.merge(p);
 			this.em.getTransaction().commit();
+			ProductoDAO.getProductoDAO().clearCache();
 			return true;
 		} catch (Exception e) {
 			if(em.getTransaction().isActive())
@@ -65,6 +73,7 @@ public class GestorProductoDAO {
 		try {
 			this.em.remove(p);
 			this.em.getTransaction().commit();
+			ProductoDAO.getProductoDAO().clearCache();
 			return true;
 		} catch (Exception e) {
 			if(em.getTransaction().isActive())
@@ -74,6 +83,7 @@ public class GestorProductoDAO {
 	}
 
 	public List<Producto> obtenerTodos() {
+		this.em.clear();
 		String jpql = "SELECT p FROM Producto p";
 		return this.em.createQuery(jpql, Producto.class).getResultList();
 		

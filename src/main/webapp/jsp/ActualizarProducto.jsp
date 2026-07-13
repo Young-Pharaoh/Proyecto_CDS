@@ -88,11 +88,8 @@
         </div>
         
         <div class="form-group">
-            <div class="checkbox-group">
-                <input type="checkbox" id="disponibilidad" name="disponibilidad" value="true"
-                    <c:if test="${producto.disponibilidad}">checked</c:if>/>
-                <label for="disponibilidad">Disponible</label>
-            </div>
+            <label for="stock">Stock:</label>
+            <input type="number" id="stock" name="stock" min="0" value="${producto.stock}" required/>
         </div>
         
         <button type="submit">Guardar</button>

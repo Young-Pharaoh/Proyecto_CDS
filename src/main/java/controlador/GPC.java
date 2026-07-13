@@ -104,9 +104,10 @@ public class GPC extends HttpServlet {
 	    String descripcion = req.getParameter("descripcion");
 	    float precio = Float.parseFloat(req.getParameter("precio"));
 	    boolean condicion = req.getParameter("condicion") != null;
-	    boolean disponibilidad = req.getParameter("disponibilidad") != null;
+	    String stockParam = req.getParameter("stock");
+	    int stock = (stockParam == null || stockParam.isBlank()) ? 0 : Integer.parseInt(stockParam);
 	    
-	    Producto producto = new Producto(imagen, descripcion, precio, condicion, disponibilidad, id, nombre);
+	    Producto producto = new Producto(imagen, descripcion, precio, condicion, stock, id, nombre);
 	    this.productoDAO.updateProduct(producto);
 	    
 	    resp.sendRedirect("GPC?accion=listar");
@@ -135,7 +136,8 @@ public class GPC extends HttpServlet {
 		String descripcion = req.getParameter("descripcion");
 		float precio = Float.parseFloat(req.getParameter("precio"));
 		boolean condicion = req.getParameter("condicion") != null;
-		boolean disponibilidad = req.getParameter("disponibilidad") != null;
+		String stockParam = req.getParameter("stock");
+		int stock = (stockParam == null || stockParam.isBlank()) ? 0 : Integer.parseInt(stockParam);
 		
 		Producto producto = new Producto();
 		producto.setNombre(nombre);
@@ -143,7 +145,7 @@ public class GPC extends HttpServlet {
 		producto.setDescripcion(descripcion);
 		producto.setPrecio(precio);
 		producto.setCondicion(condicion);
-		producto.setDisponibilidad(disponibilidad);
+		producto.setStock(stock);
 		
 		GestorProductoDAO.getGestorProducto().createProduct(producto);
 		

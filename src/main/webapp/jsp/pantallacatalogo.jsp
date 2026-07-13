@@ -261,7 +261,7 @@
                 <div class="product-card-body">
                   <h2 class="product-card-title">${producto.nombre}</h2>
                   <p class="product-card-description">${producto.descripcion}</p>
-                  <p class="product-card-description">Disponibilidad: ${producto.disponibilidad}</p>
+                  <p class="product-card-description">Stock: ${producto.stock}</p>
                   <div class="product-card-footer">
                     <span class="product-price">$${producto.precio}</span>
                     <a href="ProductoController?id=${producto.idProducto}" class="btn btn-primary">Ver detalles</a>

@@ -59,7 +59,7 @@ CREATE TABLE `producto` (
   `descripcion` varchar(300) NOT NULL,
   `precio` float NOT NULL,
   `condicion` tinyint(1) DEFAULT NULL,
-  `disponibilidad` tinyint(1) DEFAULT NULL,
+  `stock` int(11) NOT NULL DEFAULT 0,
   `nombre` varchar(50) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -67,14 +67,14 @@ CREATE TABLE `producto` (
 -- Dumping data for table `producto`
 --
 
-INSERT INTO `producto` (`idProducto`, `imagen`, `descripcion`, `precio`, `condicion`, `disponibilidad`, `nombre`) VALUES
-(7, 'rumours.jpg', 'Edición clásica, excelente estado', 29.99, 0, 1, 'Rumours'),
-(9, 'back-to-black.jpg', 'Edición estándar de alta fidelidad', 32, 1, 1, 'Back to Black'),
-(10, 'nevermind.webp', '30th Anniversary Edition con 7 pulgadas extra', 60, 1, 1, 'Nevermind'),
-(12, 'Midnights.webp', 'Moonstone Blue Edition, vinilo de color', 35.9, 1, 1, 'Midnights'),
-(13, 'The-Wall.jpg', 'Prensaje original de 1979, primera edición', 150, 0, 1, 'The Wall'),
-(18, 'Thriller.jpg', 'Edición original de 1982, Epic Records', 45, 1, 1, 'Thriller'),
-(19, 'discovery.webp', 'PruebaInsertar', 10, 0, 1, 'Discovery');
+INSERT INTO `producto` (`idProducto`, `imagen`, `descripcion`, `precio`, `condicion`, `stock`, `nombre`) VALUES
+(7, 'rumours.jpg', 'Edición clásica, excelente estado', 29.99, 0, 10, 'Rumours'),
+(9, 'back-to-black.jpg', 'Edición estándar de alta fidelidad', 32, 1, 10, 'Back to Black'),
+(10, 'nevermind.webp', '30th Anniversary Edition con 7 pulgadas extra', 60, 1, 10, 'Nevermind'),
+(12, 'Midnights.webp', 'Moonstone Blue Edition, vinilo de color', 35.9, 1, 10, 'Midnights'),
+(13, 'The-Wall.jpg', 'Prensaje original de 1979, primera edición', 150, 0, 10, 'The Wall'),
+(18, 'Thriller.jpg', 'Edición original de 1982, Epic Records', 45, 1, 10, 'Thriller'),
+(19, 'discovery.webp', 'PruebaInsertar', 10, 0, 10, 'Discovery');
 
 -- --------------------------------------------------------
 
