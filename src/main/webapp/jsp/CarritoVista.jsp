@@ -113,7 +113,7 @@
 
                 <!-- Cart Actions -->
                 <div class="cart-actions">
-                  <a href="CarritoController?ruta=finalizarCompra" class="btn btn-primary btn-block">Proceder al Pago</a>
+                  <a href="CompraController?ruta=finalizarCompra" class="btn btn-primary btn-block">Proceder al Pago</a>
                   <a href="ExplorarCatalogoController?ruta=verListaProductos" class="btn btn-outline btn-block">Continuar Comprando</a>
                 </div>
               </aside>
