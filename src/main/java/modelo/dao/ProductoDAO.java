@@ -37,18 +37,18 @@ public class ProductoDAO {
 		if (producto == null) return false;
 		Producto p = this.em.find(Producto.class, producto.getIdProducto());
 		if (p != null) {
-			return p.isDisponibilidad();
+			return p.getStock() > 0;
 		}
 		return false;
 	}
 
-	public boolean actualizarInventario(Producto producto) {
-		if (producto == null) return false;
+	public boolean actualizarInventario(Producto producto, int cantidad) {
+		if (producto == null || cantidad <= 0) return false;
 		this.em.getTransaction().begin();
 		try {
 			Producto p = this.em.find(Producto.class, producto.getIdProducto());
 			if (p != null) {
-				p.setDisponibilidad(false);
+				p.setStock(Math.max(0, p.getStock() - cantidad));
 				this.em.merge(p);
 				this.em.getTransaction().commit();
 				return true;

@@ -212,6 +212,7 @@
                         <th>Nombre</th>
                         <th>Descripción</th>
                         <th>Precio</th>
+                        <th>Stock</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
@@ -220,7 +221,7 @@
                     <c:choose>
                         <c:when test="${empty productos}">
                             <tr>
-                                <td colspan="5">
+                                <td colspan="6">
                                     <div class="empty-state">
                                         <p>No hay productos registrados</p>
                                         <a href="GPC?accion=crear" class="btn btn-primary">Crear primer producto</a>
@@ -235,6 +236,7 @@
                                     <td class="product-name">${producto.nombre}</td>
                                     <td class="product-description">${producto.descripcion}</td>
                                     <td class="product-price">$${producto.precio}</td>
+                                    <td>${producto.stock}</td>
                                     <td>
                                         <div class="actions">
                                             <a href="GPC?accion=actualizar&id=${producto.idProducto}" class="btn btn-edit">✏️ Editar</a>

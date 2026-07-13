@@ -34,23 +34,23 @@ public class Producto implements Serializable {
 	@Column(name = "condicion", columnDefinition = "TINYINT(1)")
 	private boolean condicion;
 	
-	@Column(name = "disponibilidad", columnDefinition = "TINYINT(1)")
-	private boolean disponibilidad;
-	
+	@Column(name = "stock")
+	private int stock;
+
 
 	private static List<Producto> productos;
 
 	public Producto() {
 	}
 
-	public Producto(String imagen, String descripcion, float precio, boolean condicion, boolean disponibilidad,
+	public Producto(String imagen, String descripcion, float precio, boolean condicion, int stock,
 			int idProducto, String nombre) {
 		super();
 		this.imagen = imagen;
 		this.descripcion = descripcion;
 		this.precio = precio;
 		this.condicion = condicion;
-		this.disponibilidad = disponibilidad;
+		this.stock = stock;
 		this.idProducto = idProducto;
 		this.nombre = nombre;
 	}
@@ -87,12 +87,12 @@ public class Producto implements Serializable {
 		this.condicion = condicion;
 	}
 
-	public boolean isDisponibilidad() {
-		return disponibilidad;
+	public int getStock() {
+		return stock;
 	}
 
-	public void setDisponibilidad(boolean disponibilidad) {
-		this.disponibilidad = disponibilidad;
+	public void setStock(int stock) {
+		this.stock = stock;
 	}
 
 	public int getIdProducto() {
@@ -114,7 +114,7 @@ public class Producto implements Serializable {
 	@Override
 	public String toString() {
 		return "Producto [idProducto=" + idProducto + ", nombre=" + nombre + ", imagen=" + imagen + ", descripcion="
-				+ descripcion + ", precio=" + precio + ", condicion=" + condicion + ", disponibilidad=" + disponibilidad
+				+ descripcion + ", precio=" + precio + ", condicion=" + condicion + ", stock=" + stock
 				+ "]";
 	}
 	

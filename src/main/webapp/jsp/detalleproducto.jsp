@@ -1,3 +1,7 @@
+<%--
+  HU13: stock is a numeric quantity. When stock is 0, the Add to Cart button
+  is disabled and shows "Agotado" instead. Quantity is capped at available stock.
+--%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
@@ -66,31 +70,42 @@
                 <strong>Condición:</strong> <c:out value="${producto.condicion ? 'Nuevo' : 'Usado'}"/>
               </p>
               <p>
-                <strong>Disponibilidad:</strong> ${producto.disponibilidad}
+                <strong>Stock:</strong> ${producto.stock}
               </p>
             </div>
 
-            <!-- Product Actions -->
-            <form action="CarritoController?ruta=agregarAlCarrito" method="POST">
-              <input type="hidden" name="productoId" value="${producto.idProducto}">
-              <div class="product-actions">
-                <div class="quantity-selector">
-                  <label for="quantity">Cantidad:</label>
-                  <input
-                    type="number"
-                    id="quantity"
-                    name="cantidad"
-                    class="form-input"
-                    value="1"
-                    min="1"
-                    max="10"
-                  />
+            <!-- Product Actions (HU13: disable when stock is 0) -->
+            <c:choose>
+              <c:when test="${producto.stock > 0}">
+                <form action="CarritoController?ruta=agregarAlCarrito" method="POST">
+                  <input type="hidden" name="productoId" value="${producto.idProducto}">
+                  <div class="product-actions">
+                    <div class="quantity-selector">
+                      <label for="quantity">Cantidad:</label>
+                      <input
+                        type="number"
+                        id="quantity"
+                        name="cantidad"
+                        class="form-input"
+                        value="1"
+                        min="1"
+                        max="${producto.stock}"
+                      />
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                      Agregar al Carrito
+                    </button>
+                  </div>
+                </form>
+              </c:when>
+              <c:otherwise>
+                <div class="product-actions">
+                  <button type="button" class="btn btn-secondary" disabled>
+                    Agotado
+                  </button>
                 </div>
-                <button type="submit" class="btn btn-primary">
-                  Agregar al Carrito
-                </button>
-              </div>
-            </form>
+              </c:otherwise>
+            </c:choose>
           </div>
         </article>
       </section>

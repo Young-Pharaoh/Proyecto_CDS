@@ -213,10 +213,8 @@
                     </div>
                     
                     <div class="form-group">
-                        <div class="checkbox-group">
-                            <input type="checkbox" id="disponibilidad" name="disponibilidad" value="true" checked/>
-                            <label for="disponibilidad">Disponible</label>
-                        </div>
+                        <label for="stock">Stock *</label>
+                        <input type="number" id="stock" name="stock" min="0" value="0" required/>
                     </div>
                     
                     <div class="form-actions">
