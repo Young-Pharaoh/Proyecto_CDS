@@ -9,7 +9,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import modelo.dao.GestorProductoDAO;
 import modelo.dao.ProductoDAO;
 import modelo.entidad.Producto;
 import recursos.Carrito;
@@ -80,9 +79,27 @@ public class CarritoController extends HttpServlet {
 		int productoId = Integer.parseInt(req.getParameter("productoId"));
 		int cantidad = Integer.parseInt(req.getParameter("cantidad"));
 
-		// 2. hablar con el modelo
-		GestorProductoDAO gestor = GestorProductoDAO.getGestorProducto();
-		Producto producto = gestor.reedProduct(productoId);
+		// 2. hablar con el modelo — load fresh stock from DB
+		Producto producto = ProductoDAO.getProductoDAO().obtenerDetalles(productoId);
+		if (producto == null || producto.getStock() <= 0) {
+			req.setAttribute("error", "Producto agotado");
+			req.getRequestDispatcher("jsp/mensajeerror.jsp").forward(req, resp);
+			return;
+		}
+
+		int yaEnCarrito = 0;
+		for (ItemCarrito item : Carrito.getInstance().getItems()) {
+			if (item.getProducto().getIdProducto() == productoId) {
+				yaEnCarrito = item.getCantidad();
+				break;
+			}
+		}
+		if (cantidad <= 0 || yaEnCarrito + cantidad > producto.getStock()) {
+			req.setAttribute("error", "Stock insuficiente. Disponible: " + producto.getStock());
+			req.getRequestDispatcher("jsp/mensajeerror.jsp").forward(req, resp);
+			return;
+		}
+
 		Carrito.getInstance().agregarProducto(producto, cantidad);
 
 		// 3. llamar a la vista
@@ -110,11 +127,18 @@ public class CarritoController extends HttpServlet {
 		int productoId = Integer.parseInt(req.getParameter("productoId"));
 		int cantidad = Integer.parseInt(req.getParameter("cantidad"));
 
+		Producto producto = ProductoDAO.getProductoDAO().obtenerDetalles(productoId);
+		if (producto == null || cantidad <= 0 || cantidad > producto.getStock()) {
+			req.setAttribute("error", "Stock insuficiente. Disponible: "
+					+ (producto != null ? producto.getStock() : 0));
+			req.getRequestDispatcher("jsp/mensajeerror.jsp").forward(req, resp);
+			return;
+		}
+
 		// 2. hablar con el modelo
 		Carrito.getInstance().actualizarCantidad((long)productoId, cantidad);
 
 		// 3. llamar a la vista
-		System.out.println(Carrito.getInstance().getItems().getFirst().getCantidad());
 		resp.sendRedirect("CarritoController?ruta=verCarrito");
 	}
 	

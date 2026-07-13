@@ -9,7 +9,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import modelo.dao.GestorProductoDAO;
+import modelo.dao.ProductoDAO;
 import modelo.dao.PedidoDAO;
 import modelo.entidad.DetallePedido;
 import modelo.entidad.Pedido;
@@ -22,7 +22,7 @@ import recursos.ItemCarrito;
  * CompraController — Purchase checkout pipeline (HU10, HU11, HU12, HU13).
  *
  * HU13: After a successful purchase, decrement stock by the purchased
- * quantity for each cart item (floored at 0).
+ * quantity for each cart item (rejected if stock is insufficient).
  */
 @WebServlet("/CompraController")
 public class CompraController extends HttpServlet {
@@ -73,12 +73,24 @@ public class CompraController extends HttpServlet {
 			return;
 		}
 
-		// 3. Build Pedido
+		// 3. Validate stock against current DB values before creating the order
+		ProductoDAO productoDAO = ProductoDAO.getProductoDAO();
+		for (ItemCarrito item : carrito.getItems()) {
+			Producto actual = productoDAO.obtenerDetalles(item.getProducto().getIdProducto());
+			if (actual == null || actual.getStock() < item.getCantidad()) {
+				req.setAttribute("error", "Stock insuficiente para: "
+						+ (actual != null ? actual.getNombre() : item.getProducto().getNombre()));
+				req.getRequestDispatcher("jsp/mensajeerror.jsp").forward(req, resp);
+				return;
+			}
+		}
+
+		// 4. Build Pedido
 		Pedido pedido = new Pedido();
 		pedido.setCliente(usuario);
 		pedido.setTotal(carrito.getTotal());
 
-		// 4. Build DetallePedido for each cart item
+		// 5. Build DetallePedido for each cart item
 		for (ItemCarrito item : carrito.getItems()) {
 			DetallePedido detalle = new DetallePedido();
 			detalle.setProducto(item.getProducto());
@@ -87,7 +99,7 @@ public class CompraController extends HttpServlet {
 			pedido.agregarDetalle(detalle);
 		}
 
-		// 5. Persist Pedido
+		// 6. Persist Pedido
 		PedidoDAO pedidoDAO = PedidoDAO.getPedidoDAO();
 		boolean creado = pedidoDAO.crearPedido(pedido);
 		if (!creado) {
@@ -96,23 +108,25 @@ public class CompraController extends HttpServlet {
 			return;
 		}
 
-		// 6. HU13 — decrement stock by purchased quantity (before vaciar)
-		GestorProductoDAO gestorDAO = GestorProductoDAO.getGestorProducto();
+		// 7. HU13 — decrement stock from DB (keeps catalog and admin caches in sync)
 		for (ItemCarrito item : carrito.getItems()) {
-			Producto producto = item.getProducto();
-			producto.setStock(Math.max(0, producto.getStock() - item.getCantidad()));
-			gestorDAO.updateProduct(producto);
+			boolean actualizado = productoDAO.actualizarInventario(item.getProducto(), item.getCantidad());
+			if (!actualizado) {
+				req.setAttribute("error", "Error al actualizar el inventario");
+				req.getRequestDispatcher("jsp/mensajeerror.jsp").forward(req, resp);
+				return;
+			}
 		}
 
-		// 7. HU12 — clear cart after successful purchase
+		// 8. HU12 — clear cart after successful purchase
 		Carrito.getInstance().vaciar();
 
-		// 8–9. Receipt attributes
+		// 9–10. Receipt attributes
 		req.setAttribute("pedido", pedido);
 		String fechaCompra = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
 		req.setAttribute("fechaCompra", fechaCompra);
 
-		// 10. Forward to receipt view (HU11)
+		// 11. Forward to receipt view (HU11)
 		req.getRequestDispatcher("jsp/resumencompra.jsp").forward(req, resp);
 	}
 
